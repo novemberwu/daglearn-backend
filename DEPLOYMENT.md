@@ -30,6 +30,41 @@ To prevent critical security leaks, production credentials must never be hardcod
 
 ---
 
+## ⚙️ The Dual-Track Deployment Architecture: Separation of Code and Secrets
+
+Our production environment follows the industry-standard **separation of concerns** methodology. We separate the deployment of our clean application code from our sensitive credentials:
+
+```text
+       +--------------------------------------------+
+       |             LOCAL WORKSPACE                |
+       +--------------------------------------------+
+         /                                        \
+        / [1. Git Push Code]                       \ [2. Sync Variables]
+       /                                            \  - (manage-railway-config.sh)
+      v                                              v
++------------+                                 +------------+
+|   GitHub   | <=== [Webhooks Trigger]         |  Railway   |
+| Repository | ==============================> | Production |
++------------+   (Autobuilds Clean Code        | Server     |
+                  with NO Hardcoded Secrets)   +------------+
+                                                 | (Runtime Injection of
+                                                 |  Secrets as OS Env Vars)
+                                                 v
+                                        [Active Service]
+```
+
+### 1. Code Deployment Track (Via GitHub Continuous Integration)
+* **What gets pushed:** Only the clean, compiled Java source code, assets, and Gradle build files are pushed to the GitHub repository.
+* **Why it's secure:** Because `.env_production` (which contains your database passwords, API keys, and RSA Private Key) is explicitly ignored in `.gitignore`, **no secrets or credentials are ever committed to git or exposed on GitHub**. Your source code is completely generic and safe.
+* **Railway Trigger:** Pushing to your production branch (e.g., `master`) triggers Railway to fetch the latest code directly from GitHub, build it, and launch the new release version.
+
+### 2. Secrets & Variables Track (Via Local CLI Sync)
+* **What gets synced:** Environment variables, database connection details, and RSA PEM certificates from your local, Git-ignored `.env_production` file.
+* **Why it's secure:** The local `./manage-railway-config.sh` script parses `.env_production` securely in Python and transmits keys directly to Railway's private vault over encrypted HTTPS via the Railway CLI. The secrets never leave your local workspace except to go straight to Railway.
+* **Railway Runtime Injection:** When the server boots, Railway automatically injects these secure environment variables directly into the running Java process as system environment variables.
+
+---
+
 ## 🚀 Step-by-Step Production Release Runbook
 
 ### Prerequisites

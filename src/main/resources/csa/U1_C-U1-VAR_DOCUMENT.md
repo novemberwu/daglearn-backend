@@ -29,7 +29,7 @@ This statement executes three operations sequentially:
 *   **Valid Chained Initialization**: You can declare and initialize multiple variables of the same type in one line.
     *   ✅ `int year = 365, leapYear = year + 1;` // **Valid**
 
----
+
 
 ### 3. Variable Scope
 The **scope** of a variable is the specific region of the source code where that variable is "visible" and can be accessed.

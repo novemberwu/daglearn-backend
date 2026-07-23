@@ -92,7 +92,7 @@ public class DataLoader implements CommandLineRunner {
         
         // 5. Create test user "rachel@example.com"
         User rachel = new User("rachel@example.com", "Rachel Wu", "rachel@example.com");
-        rachel.setPassword(passwordEncoder.encode("password"));
+        rachel.setPassword(passwordEncoder.encode("Pwd@321"));
         userRepository.save(rachel);
 
         // 6. Seed Unit 1 detailed Concepts and Resources (New CSA Content)
